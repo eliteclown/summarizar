@@ -1,0 +1,21 @@
+# Render Blueprint. In the Render dashboard: New > Blueprint, point it at this
+# repo, then set the secret env vars (marked sync: false) in the dashboard.
+services:
+  - type: web
+    name: summarizar
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    # Whisper + torch + embeddings need real RAM. The free/starter tiers will
+    # OOM; use a plan with >=2GB. Adjust to your account's available plans.
+    plan: standard
+    healthCheckPath: /_stcore/health
+    autoDeploy: true
+    envVars:
+      - key: MISTRAL_API_KEY
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: SARVAM_STT_MODEL
+        value: saaras:v3
+      - key: WHISPER_MODEL
+        value: small

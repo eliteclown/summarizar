@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.git/
+.gitignore
+.env
+.env.*
+downloads/
+vector_db/
+.cache/
+.DS_Store
+CLAUDE.md
+*.md

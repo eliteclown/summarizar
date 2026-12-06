@@ -1,0 +1,40 @@
+# ── Core UI ──────────────────────────────────────────────
+streamlit>=1.35.0
+
+# ── Audio ingestion ──────────────────────────────────────
+yt-dlp>=2024.4.9          # YouTube URL audio download
+ffmpeg-python>=0.2.0      # audio conversion (requires ffmpeg binary installed on system)
+pydub>=0.25.1             # audio manipulation / chunking
+
+# ── Transcription (local Whisper) ────────────────────────
+openai-whisper>=20231117
+# Alternative (faster, lower memory) - uncomment if you switch:
+# faster-whisper>=1.0.0
+torch>=2.1.0
+
+# ── LLM / LangChain (LCEL + Mistral API) ─────────────────
+langchain>=0.2.0
+langchain-core>=0.2.0
+langchain-community>=0.2.0
+langchain-mistralai>=0.1.7
+langchain-huggingface>=0.0.3
+langchain-chroma>=0.1.1
+langchain-text-splitters>=0.2.0
+
+# ── RAG: Vector store + embeddings ───────────────────────
+chromadb>=0.5.0
+sentence-transformers>=2.7.0
+transformers>=4.40.0
+
+# ── Translation (Hindi → English) ────────────────────────
+# Whisper can translate directly via task="translate";
+# keep deep-translator as a text-level fallback:
+deep-translator>=1.11.4
+
+# ── Export: PDF / TXT ────────────────────────────────────
+reportlab>=4.1.0
+fpdf2>=2.7.8              # keep either reportlab or fpdf2, whichever you use
+
+# ── Utilities ────────────────────────────────────────────
+python-dotenv>=1.0.1      # API key management (.env)
+tiktoken>=0.7.0           # token counting for chunking
