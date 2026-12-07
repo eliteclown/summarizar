@@ -2,7 +2,8 @@
 streamlit>=1.35.0
 
 # ── Audio ingestion ──────────────────────────────────────
-yt-dlp>=2024.4.9          # YouTube URL audio download
+yt-dlp[default]>=2025.11.12  # YouTube download; [default] pulls in yt-dlp-ejs
+deno>=2.3.0               # JS runtime yt-dlp needs for YouTube
 ffmpeg-python>=0.2.0      # audio conversion (requires ffmpeg binary installed on system)
 pydub>=0.25.1             # audio manipulation / chunking
 

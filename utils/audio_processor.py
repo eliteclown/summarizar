@@ -1,15 +1,35 @@
 import yt_dlp
 from pydub import AudioSegment
 import os
+import shutil
+import sys
 
 DOWNLOAD_DIR ="downloads"
 os.makedirs(DOWNLOAD_DIR,exist_ok=True)
+
+
+def _find_deno() -> str | None:
+    # yt-dlp needs a JS runtime for YouTube. The pip "deno" package puts the
+    # binary next to the Python interpreter, which isn't always on PATH
+    # (e.g. on Streamlit Community Cloud).
+    try:
+        import deno
+        return deno.find_deno_bin()
+    except Exception:
+        pass
+    found = shutil.which("deno")
+    if found:
+        return found
+    candidate = os.path.join(os.path.dirname(sys.executable), "deno")
+    return candidate if os.path.exists(candidate) else None
+
 
 def download_youtube_audio(url:str)->str:
     output_path = os.path.join(DOWNLOAD_DIR,"%(title)s.%(ext)s")
     ydl_opts = {
         "format":"bestaudio/best",
         "outtmpl":output_path,
+        "noplaylist":True,
         "postprocessors":[
             {
                 "key":"FFmpegExtractAudio",
@@ -19,7 +39,10 @@ def download_youtube_audio(url:str)->str:
         ],
         "quiet":False,
     }
-    
+    deno_path = _find_deno()
+    if deno_path:
+        ydl_opts["js_runtimes"] = {"deno": {"path": deno_path}}
+
     # with yt_dlp.YoutubeDL(ydl_opts) as ydl:
     #     info = ydl.extract_info(url,download=True)
     #     filename = ydl.prepare_filename(info).replace(".webm",".wav").replace(".m4a",".wav")
@@ -31,6 +54,15 @@ def download_youtube_audio(url:str)->str:
     return filename
 
 
+
+
+def save_upload(filename: str, data: bytes) -> str:
+    """Write an uploaded file into DOWNLOAD_DIR and return its path."""
+    safe_name = os.path.basename(filename) or "upload"
+    path = os.path.join(DOWNLOAD_DIR, safe_name)
+    with open(path, "wb") as f:
+        f.write(data)
+    return path
 
 
 def convert_to_wav(input_path:str) -> str:

@@ -1,7 +1,7 @@
 import streamlit as st
 import time
 from dotenv import load_dotenv
-from utils.audio_processor import process_input
+from utils.audio_processor import process_input, save_upload
 from core.transcriber import transcribe_all
 from core.summarize import summarize, generate_title
 from core.extractor import extract_action_items, extract_key_decisions, extract_questions
@@ -337,7 +337,11 @@ with st.sidebar:
     st.markdown("---")
 
     st.markdown('<span class="badge badge-purple">Input</span>', unsafe_allow_html=True)
-    source = st.text_input("YouTube URL or File Path", placeholder="https://youtube.com/watch?v=... or /path/to/file.mp4")
+    source = st.text_input("YouTube URL", placeholder="https://youtube.com/watch?v=...")
+    uploaded = st.file_uploader(
+        "…or upload an audio/video file",
+        type=["mp3", "wav", "m4a", "aac", "ogg", "flac", "webm", "mp4", "mov", "mkv"],
+    )
 
     language = st.selectbox("Language", ["english", "hinglish"], index=0)
 
@@ -363,8 +367,8 @@ st.markdown("---")
 
 # ── Run Pipeline ────────────────────────────────────────────────────────────────
 if run_btn:
-    if not source.strip():
-        st.error("Please enter a YouTube URL or file path.")
+    if not source.strip() and uploaded is None:
+        st.error("Please enter a YouTube URL or upload a file.")
     else:
         st.session_state.pipeline_done = False
         st.session_state.result = None
@@ -381,7 +385,11 @@ if run_btn:
                 st.info("⚙️ Pipeline running — see sidebar for live status…")
 
             update_step("audio", "active")
-            chunks = process_input(source)
+            if uploaded is not None:
+                input_path = save_upload(uploaded.name, uploaded.getbuffer())
+            else:
+                input_path = source.strip()
+            chunks = process_input(input_path)
             update_step("audio", "done")
 
             update_step("transcript", "active")
